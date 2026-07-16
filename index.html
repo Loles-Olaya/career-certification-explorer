@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Career & Certification Explorer</title>
+<style>
+  :root{
+    --primary:#2D3748;
+    --secondary:#4A5568;
+    --accent:#F56565;
+    --bg:#F7FAFC;
+    --text:#1A202C;
+    --green:#2F855A;
+    --green-bg:#E6FFFA;
+    --amber:#B7791F;
+    --amber-bg:#FFFBEA;
+    --grey:#718096;
+    --grey-bg:#EDF2F7;
+    --red:#C53030;
+    --red-bg:#FFF5F5;
+    --white:#FFFFFF;
+    --border:#E2E8F0;
+    --blue:#2B6CB0;
+    --blue-bg:#EBF8FF;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+  }
+  .wrap{
+    max-width:1220px;
+    margin:0 auto;
+    padding:26px 22px 60px;
+  }
+  .masthead{margin-bottom:14px;}
+  .masthead h1{
+    font-size:25px;
+    letter-spacing:-0.01em;
+    margin:0 0 4px;
+    color:var(--primary);
+  }
+  .masthead p{
+    margin:0;
+    color:var(--secondary);
+    font-size:13.5px;
+  }
+
+  /* Top-level tabs */
+  .top-tabs{
+    display:flex;
+    gap:6px;
+    border-bottom:2px solid var(--border);
+    margin-bottom:22px;
+  }
+  .top-tab{
+    padding:10px 18px;
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--secondary);
+    cursor:pointer;
+    border-bottom:3px solid transparent;
+    margin-bottom:-2px;
+  }
+  .top-tab.active{
+    color:var(--primary);
+    border-bottom-color:var(--accent);
+  }
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+
+  /* Career path selector */
+  .path-selector{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+    margin:4px 0 14px;
+  }
+  @media (max-width:860px){.path-selector{grid-template-columns:1fr 1fr;}}
+  .path-card{
+    background:var(--white);
+    border:2px solid var(--border);
+    border-radius:10px;
+    padding:14px 16px;
+    cursor:pointer;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .path-card:hover{box-shadow:0 2px 8px rgba(45,55,72,0.08);}
+  .path-card.active{
+    border-color:var(--primary);
+    background:#F7F9FB;
+    box-shadow:0 3px 12px rgba(45,55,72,0.12);
+  }
+  .path-card .path-title{font-weight:700;font-size:13.5px;color:var(--primary);margin-bottom:3px;}
+  .path-card .path-sub{font-size:11.5px;color:var(--secondary);line-height:1.4;}
+
+  .path-banner{
+    background:var(--primary);
+    color:var(--white);
+    border-radius:10px;
+    padding:16px 20px;
+    margin-bottom:18px;
+    font-size:13.5px;
+    line-height:1.6;
+    display:none;
+  }
+  .path-banner.show{display:block;}
+  .path-banner b{color:#FEB2B2;}
+
+  .controls{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin:6px 0 20px;
+  }
+  .search-box{position:relative;flex:1 1 240px;min-width:200px;}
+  .search-box input{
+    width:100%;
+    padding:10px 14px 10px 34px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:var(--white);
+    font-size:13.5px;
+    color:var(--text);
+    outline:none;
+  }
+  .search-box input:focus{border-color:var(--primary);}
+  .search-box::before{
+    content:"⌕";
+    position:absolute;left:12px;top:50%;transform:translateY(-50%);
+    color:var(--grey);font-size:15px;
+  }
+  select{
+    padding:9px 11px;border-radius:8px;border:1px solid var(--border);
+    background:var(--white);font-size:12.5px;color:var(--text);cursor:pointer;
+  }
+  .chip-row{display:flex;gap:7px;flex-wrap:wrap;}
+  .chip{
+    padding:6px 11px;border-radius:999px;font-size:11.5px;font-weight:600;
+    border:1px solid var(--border);background:var(--white);color:var(--secondary);
+    cursor:pointer;white-space:nowrap;
+  }
+  .chip.active{background:var(--primary);color:var(--white);border-color:var(--primary);}
+  .count-line{font-size:11.5px;color:var(--grey);margin-bottom:10px;}
+  .count-line b{color:var(--primary);}
+
+  .layout{display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:flex-start;}
+  @media (max-width:860px){.layout{grid-template-columns:1fr;}}
+
+  .list{display:flex;flex-direction:column;gap:8px;max-height:72vh;overflow-y:auto;padding-right:4px;}
+  .pillar-header{
+    font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+    color:var(--grey);margin:14px 0 2px;padding-left:2px;
+  }
+  .pillar-header:first-child{margin-top:0;}
+  .card{
+    background:var(--white);border:1px solid var(--border);border-left:4px solid var(--grey);
+    border-radius:8px;padding:11px 13px;cursor:pointer;transition:box-shadow .15s ease;
+  }
+  .card:hover{box-shadow:0 2px 8px rgba(45,55,72,0.08);}
+  .card.selected{
+    border-left-color:var(--accent);background:#FFF5F5;box-shadow:0 2px 10px rgba(245,101,101,0.15);
+  }
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+  .card-name{font-weight:700;font-size:13.5px;color:var(--primary);line-height:1.3;}
+  .badge{
+    font-size:9.5px;font-weight:700;padding:3px 7px;border-radius:5px;white-space:nowrap;
+    text-transform:uppercase;letter-spacing:.03em;
+  }
+  .badge.green{background:var(--green-bg);color:var(--green);}
+  .badge.amber{background:var(--amber-bg);color:var(--amber);}
+  .badge.grey{background:var(--grey-bg);color:var(--grey);}
+  .badge.red{background:var(--red-bg);color:var(--red);}
+  .badge.blue{background:var(--blue-bg);color:var(--blue);}
+  .card-meta{font-size:11px;color:var(--secondary);margin-top:4px;}
+  .format-tag{
+    display:inline-block;font-size:9.5px;color:var(--grey);background:var(--grey-bg);
+    padding:1px 6px;border-radius:4px;margin-top:5px;
+  }
+
+  .detail{
+    background:var(--white);border:1px solid var(--border);border-radius:10px;
+    padding:26px 28px;min-height:400px;
+  }
+  .detail-header{
+    display:flex;justify-content:space-between;align-items:flex-start;gap:16px;
+    border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:18px;
+  }
+  .detail-header h2{margin:0 0 6px;font-size:21px;color:var(--primary);}
+  .detail-cat{font-size:11.5px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.05em;}
+  .detail-pillar{font-size:11px;color:var(--grey);margin-top:2px;}
+  .priority-tag{font-size:12px;font-weight:700;padding:6px 12px;border-radius:6px;white-space:nowrap;}
+
+  .stat-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);
+    border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:20px;
+  }
+  @media (max-width:640px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+  .stat-cell{background:var(--white);padding:13px 11px;}
+  .stat-label{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--grey);margin-bottom:4px;}
+  .stat-value{font-size:13.5px;font-weight:700;color:var(--primary);line-height:1.35;}
+
+  .path-relevance{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+  @media (max-width:640px){.path-relevance{grid-template-columns:1fr;}}
+  .prel-cell{border:1px solid var(--border);border-radius:8px;padding:12px 13px;}
+  .prel-cell .prel-name{font-size:11px;font-weight:700;color:var(--secondary);margin-bottom:6px;}
+  .prel-cell .prel-note{font-size:12px;line-height:1.5;color:var(--text);}
+
+  .section{margin-bottom:18px;}
+  .section h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--secondary);}
+  .section p{margin:0;font-size:14px;line-height:1.6;color:var(--text);}
+  .job-box{
+    background:var(--grey-bg);border-left:3px solid var(--primary);border-radius:6px;
+    padding:11px 13px;font-size:13px;line-height:1.6;color:var(--text);
+  }
+  .empty-state{text-align:center;padding:60px 20px;color:var(--grey);}
+  .no-results{text-align:center;padding:30px;color:var(--grey);font-size:13px;}
+  .footnote{margin-top:26px;font-size:11px;color:var(--grey);text-align:center;}
+
+  /* ---------- Roles tab ---------- */
+  .roles-layout{display:grid;grid-template-columns:380px 1fr;gap:22px;align-items:flex-start;}
+  @media (max-width:900px){.roles-layout{grid-template-columns:1fr;}}
+  .form-box{
+    background:var(--white);border:1px solid var(--border);border-radius:10px;padding:20px;
+  }
+  .form-box h3{margin:0 0 14px;font-size:15px;color:var(--primary);}
+  .field{margin-bottom:12px;}
+  .field label{
+    display:block;font-size:11.5px;font-weight:700;color:var(--secondary);
+    text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px;
+  }
+  .field input[type=text], .field textarea{
+    width:100%;padding:9px 11px;border-radius:7px;border:1px solid var(--border);
+    font-size:13.5px;color:var(--text);font-family:inherit;outline:none;resize:vertical;
+  }
+  .field input[type=text]:focus, .field textarea:focus{border-color:var(--primary);}
+  .field textarea{min-height:90px;}
+  .btn{
+    background:var(--primary);color:var(--white);border:none;padding:10px 18px;
+    border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;
+  }
+  .btn:hover{background:#1A202C;}
+  .btn.secondary{background:var(--white);color:var(--secondary);border:1px solid var(--border);}
+  .btn.danger{background:var(--white);color:var(--red);border:1px solid var(--red-bg);}
+  .btn-row{display:flex;gap:8px;margin-top:14px;}
+
+  .role-card{
+    background:var(--white);border:1px solid var(--border);border-left:4px solid var(--blue);
+    border-radius:8px;padding:14px 16px;margin-bottom:10px;cursor:pointer;
+  }
+  .role-card.selected{border-left-color:var(--accent);background:#FFF5F5;}
+  .role-title{font-weight:700;font-size:14.5px;color:var(--primary);}
+  .role-org{font-size:12.5px;color:var(--secondary);margin-top:2px;}
+  .role-date{font-size:10.5px;color:var(--grey);margin-top:4px;}
+
+  .role-detail{
+    background:var(--white);border:1px solid var(--border);border-radius:10px;padding:24px;min-height:300px;
+  }
+  .match-item{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    border:1px solid var(--border);border-radius:7px;padding:10px 13px;margin-bottom:8px;
+    font-size:13px;
+  }
+  .match-item .mi-name{font-weight:600;color:var(--primary);}
+  .match-item .mi-tag{font-size:10.5px;color:var(--grey);}
+
+  /* ---------- Skills tab ---------- */
+  .skills-layout{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+  @media (max-width:900px){.skills-layout{grid-template-columns:1fr;}}
+  .info-box{
+    background:var(--blue-bg);border-left:3px solid var(--blue);border-radius:8px;
+    padding:14px 16px;font-size:13px;line-height:1.6;color:var(--text);margin-bottom:18px;
+  }
+  .tag-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .tag{
+    background:var(--grey-bg);color:var(--secondary);font-size:12px;font-weight:600;
+    padding:5px 11px;border-radius:999px;
+  }
+  .save-status{font-size:11.5px;color:var(--green);margin-left:10px;opacity:0;transition:opacity .3s;}
+  .save-status.show{opacity:1;}
+
+  /* ---------- Finder tab ---------- */
+  .finder-card{
+    background:var(--white);border:1px solid var(--border);border-radius:10px;
+    padding:16px 18px;margin-bottom:12px;
+  }
+  .finder-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px;}
+  .finder-name{font-weight:700;font-size:15px;color:var(--primary);}
+  .finder-meta{font-size:12px;color:var(--secondary);margin-bottom:10px;}
+  .finder-why{font-size:13px;color:var(--text);line-height:1.55;margin-bottom:12px;}
+  .link-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .link-btn{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:7px 13px;border-radius:7px;font-size:12.5px;font-weight:600;
+    text-decoration:none;border:1px solid var(--border);
+  }
+  .link-btn.exam{background:var(--primary);color:var(--white);border-color:var(--primary);}
+  .link-btn.prep{background:var(--white);color:var(--secondary);}
+  .link-btn:hover{opacity:0.88;}
+  .finder-empty{text-align:center;padding:50px 20px;color:var(--grey);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <h1>Career & Certification Explorer</h1>
+    <p>Certificates, courses, target roles, and your skills profile — all in one place.</p>
+  </div>
+
+  <div class="top-tabs">
+    <div class="top-tab active" data-tab="explore">Explore Certificates</div>
+    <div class="top-tab" data-tab="finder">Course Finder</div>
+    <div class="top-tab" data-tab="roles">Target Roles</div>
+    <div class="top-tab" data-tab="skills">My Skills & Profile</div>
+  </div>
+
+  <!-- ===================== EXPLORE TAB ===================== -->
+  <div class="tab-panel active" id="tab-explore">
+
+    <div class="path-selector" id="pathSelector"></div>
+    <div class="path-banner" id="pathBanner"></div>
+
+    <div class="controls">
+      <div class="search-box"><input id="searchInput" type="text" placeholder="Search certificates, courses, actions..."></div>
+      <select id="pillarFilter"></select>
+      <select id="categoryFilter"></select>
+    </div>
+    <div class="chip-row" id="tierChips" style="margin-bottom:14px;"></div>
+    <div class="count-line"><b id="countShown">0</b> of <b id="countTotal">0</b> items shown</div>
+
+    <div class="layout">
+      <div class="list" id="listPanel"></div>
+      <div class="detail" id="detailPanel"></div>
+    </div>
+  </div>
+
+  <!-- ===================== COURSE FINDER TAB ===================== -->
+  <div class="tab-panel" id="tab-finder">
+    <div class="info-box">
+      Type a skill or topic you want to develop (e.g. "AI governance", "six sigma", "change management", "cloud architecture") and this will match against every certificate, course, and action in the tool, with direct links to the certifying body or exam provider — plus a course/prep link where relevant. Broader than the Explore tab's fixed list: this also surfaces close matches, not just exact names.
+    </div>
+    <div class="search-box" style="max-width:520px; margin-bottom:20px;">
+      <input id="finderInput" type="text" placeholder="e.g. change management, AI governance, cloud, six sigma...">
+    </div>
+    <div id="finderResults"></div>
+  </div>
+
+  <!-- ===================== ROLES TAB ===================== -->
+  <div class="tab-panel" id="tab-roles">
+    <div class="info-box">
+      Log any role you're considering or have been discussing — a current posting, something a recruiter mentioned, or just an idea. Saved roles stay here for next time. Paste the job description or requirements text in and the tool will flag which certificates/courses look most relevant based on keyword matches — bring anything unclear back to the chat and I'll reason through it properly with you.
+    </div>
+    <div class="roles-layout">
+      <div>
+        <div class="form-box">
+          <h3 id="formTitle">Add a role</h3>
+          <div class="field"><label>Role title</label><input type="text" id="roleTitleInput" placeholder="e.g. Digital Portfolio Manager"></div>
+          <div class="field"><label>Organisation</label><input type="text" id="roleOrgInput" placeholder="e.g. DWP Digital"></div>
+          <div class="field"><label>Notes / status</label><input type="text" id="roleNotesInput" placeholder="e.g. Closes 5 July, strong pension"></div>
+          <div class="field"><label>Requirements / job description (paste as much as you like)</label><textarea id="roleReqInput" placeholder="Paste the qualifications, essential criteria, or full JD text here..."></textarea></div>
+          <div class="btn-row">
+            <button class="btn" id="saveRoleBtn">Save role</button>
+            <button class="btn secondary" id="clearFormBtn">Clear</button>
+          </div>
+          <span class="save-status" id="roleSaveStatus">Saved ✓</span>
+        </div>
+        <div style="margin-top:18px;" id="rolesList"></div>
+      </div>
+      <div class="role-detail" id="roleDetailPanel">
+        <div class="empty-state">Add your first role, or select a saved one, to see matched certificates.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SKILLS TAB ===================== -->
+  <div class="tab-panel" id="tab-skills">
+    <div class="info-box">
+      Refreshed from your CV, LinkedIn About section, and full LinkedIn certification list. Two corrections made: AgilePM is confirmed <b>Foundation only</b> (your original statement was right — the CV's "Practitioner" listing was inaccurate), and the Google AI Professional Certificate is confirmed <b>complete</b> (issued May 2026 — the CV's "working towards" language was outdated). Edit freely below — this is your working copy, not synced to LinkedIn, so future updates need to be pasted in manually.
+    </div>
+    <div class="skills-layout">
+      <div class="form-box">
+        <h3>Profile summary</h3>
+        <div class="field"><label>Paste CV text, LinkedIn summary, or a written profile</label><textarea id="profileInput" style="min-height:220px;" placeholder="Paste your CV / LinkedIn About + Experience text here..."></textarea></div>
+        <div class="field"><label>Key skills (comma-separated — auto-suggested from the text above, editable)</label><input type="text" id="skillsInput" placeholder="e.g. Programme Management, Stakeholder Engagement, AgilePM, D365, Python..."></div>
+        <div class="btn-row">
+          <button class="btn" id="saveProfileBtn">Save profile</button>
+          <button class="btn secondary" id="suggestSkillsBtn">Suggest skills from text</button>
+        </div>
+        <span class="save-status" id="profileSaveStatus">Saved ✓</span>
+      </div>
+      <div class="form-box">
+        <h3>Saved skills</h3>
+        <div id="skillsTagDisplay" class="tag-list"></div>
+        <div style="margin-top:20px; font-size:12px; color:var(--grey); line-height:1.6;">
+          Once your profile is saved, come back to the chat and ask something like "based on my profile, which certificates fill the biggest gaps?" — I'll read what's saved here alongside our conversation history to give a tailored answer.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footnote">Last updated 7 July 2026. Prices, hours, and renewal terms are estimates — confirm exact figures before booking or enrolling. Roles and profile data are stored locally to this artifact, not sent anywhere else.</div>
+</div>
+
+<script>
+/* ============ CAREER PATHS ============ */
+const PATHS = {
+  all:{ label:"Not sure yet", sub:"Show everything", banner:null },
+  programme:{
+    label:"Programme / Portfolio Manager", sub:"Senior delivery leadership",
+    banner:"Deepens governance and delivery credibility toward senior programme or portfolio leadership — the kind of role DWP Digital and similar large organisations hire for. Builds directly on your PRINCE2 / AgilePM / MSP trajectory. <b>Core path:</b> PRINCE2 Practitioner → MSP → AgilePM Practitioner, with MoP and APM PMQ as later/alternative options."
+  },
+  transformation:{
+    label:"Digital Transformation Lead", sub:"Bridge business & technology",
+    banner:"Bridges business and technology to lead organisation-wide digital and AI adoption — flagged in your Career Progression Roadmap as a strong next step given your HAI portal experience. <b>Core path:</b> MSP + Change Management Practitioner + Microsoft AI-900 + the IBM & Darden Digital Strategy Specialization, with TOGAF and executive programmes (MIT/Stanford) as later, aspirational additions."
+  },
+  consultant:{
+    label:"Independent / Fractional Consultant", sub:"AI-driven transformation, your niche",
+    banner:"Builds a niche practice around AI-driven digital transformation for organisations managing multilingual, multi-jurisdictional complexity — leveraging your rare combination of 18+ years' localisation depth and delivery experience. <b>Core path:</b> AI fundamentals (AI-900) + AIGP (AI governance) + Change Management, backed by real case studies and a consistent LinkedIn content habit."
+  }
+};
+
+const TIER_META = {
+  core:{label:"Core for this path", badgeClass:"green"},
+  useful:{label:"Useful", badgeClass:"amber"},
+  later:{label:"Later / optional", badgeClass:"grey"},
+  skip:{label:"Not needed", badgeClass:"red"}
+};
+const GLOBAL_META = {
+  green:{label:"Recommended", badgeClass:"green"},
+  amber:{label:"Situational", badgeClass:"amber"},
+  grey:{label:"Optional / later", badgeClass:"grey"},
+  red:{label:"Not recommended", badgeClass:"red"}
+};
+const STATUS_META = {
+  completed:{label:"✓ Completed", badgeClass:"green"},
+  in_progress:{label:"In progress", badgeClass:"blue"},
+  claimed:{label:"CV lists as done — confirm?", badgeClass:"blue"}
+};
+
+/* ============ DATA ============ */
+const DATA = [
+{
+  id:"agilepm-p", name:"AgilePM Practitioner", pillar:"Project Management", category:"Agile delivery", format:"Certification",
+  priority:"green", priorityLabel:"Do next", order:1,
+  hours:"~15–20 hrs", cost:"£308–£370 (exam only)",
+  requirements:"Must hold AgilePM Foundation — confirmed on LinkedIn (AgilePM® v3 Foundation, APMG International, issued Jan 2026)",
+  renewal:"Every 5 years — re-registration exam or CPD",
+  why:"Resolved: your CV listed 'AgilePM Practitioner' as obtained, but your LinkedIn credentials confirm Foundation only (issued Jan 2026), matching what you originally told me — the CV entry was inaccurate. Practitioner is genuinely next: natural continuation, low incremental study since you already know the framework basics.",
+  jobMap:"Strengthens agile delivery credibility alongside PRINCE2/MSP for the 'structured + agile' story employers look for.",
+  keywords:["agile","agilepm","project management","scrum","iterative"],
+  paths:{
+    programme:{tier:"core", note:"Rounds out the structured-plus-agile delivery signal expected at senior PM/programme level."},
+    transformation:{tier:"useful", note:"Useful supporting credential; MSP and Change Management matter more for this path."},
+    consultant:{tier:"useful", note:"Adds delivery credibility when pitching to clients, but not the differentiator for a consulting niche."}
+  }
+},
+{
+  id:"prince2-p", name:"PRINCE2 Practitioner", pillar:"Project Management", category:"Project governance", format:"Certification",
+  priority:"green", priorityLabel:"Do 2nd", order:2,
+  hours:"~30–40 hrs", cost:"£300–£500 (exam only)",
+  requirements:"No mandatory prerequisite on exam-only route; usually paired with Foundation",
+  renewal:"Every 3 years — re-exam, CPD points, or a related certification",
+  why:"The strongest UK employer and public-sector baseline. Frequently listed as a requirement in job adverts for project manager, programme coordinator, and delivery lead roles.",
+  jobMap:"Explicitly accepted (via 'PRINCE2 Agile') on current DWP Digital Portfolio Manager postings, alongside MoP, MSP, APM PMQ, and PMI certifications.",
+  keywords:["prince2","project management","governance","public sector","civil service"],
+  paths:{
+    programme:{tier:"core", note:"UK public-sector and enterprise baseline — directly named on target postings."},
+    transformation:{tier:"useful", note:"Solid governance foundation but MSP and Change Management carry more weight for this path."},
+    consultant:{tier:"useful", note:"Signals credibility to enterprise clients who expect recognised PM frameworks."}
+  }
+},
+{
+  id:"msp", name:"MSP Foundation + Practitioner", pillar:"Project Management", category:"Programme management", format:"Certification",
+  priority:"green", priorityLabel:"Do 3rd — matches your role", order:3,
+  hours:"~30–40 hrs", cost:"£300–£500 per level exam-only; £1,000–£2,000+ bundled",
+  requirements:"Foundation is a prerequisite for Practitioner. No experience documentation needed.",
+  renewal:"Every 3 years — re-exam or CPD",
+  why:"PRINCE2 is project-level; MSP is programme-level — multiple related projects, benefits realisation, stakeholder alignment across business units. Exactly the shape of what you do across Recordals, Renewals, CPQ, and Filings.",
+  jobMap:"Directly and explicitly named on current DWP Digital Portfolio Manager postings — one of the accepted qualifications outright.",
+  keywords:["msp","managing successful programmes","programme management","portfolio","benefits realisation"],
+  paths:{
+    programme:{tier:"core", note:"Named explicitly on target job postings — highest-leverage single addition for this path."},
+    transformation:{tier:"core", note:"Programme-level thinking (multi-workstream alignment to strategy) is central to leading transformation."},
+    consultant:{tier:"useful", note:"Useful enterprise credibility signal but secondary to AI/governance credentials for this path."}
+  }
+},
+{
+  id:"psm1", name:"PSM I (Professional Scrum Master)", pillar:"Project Management", category:"Agile / Scrum", format:"Certification",
+  priority:"green", priorityLabel:"Do 4th", order:4,
+  hours:"~15–20 hrs self-study", cost:"~£160–£200",
+  requirements:"None — self-study, no mandatory course",
+  renewal:"Lifetime — no renewal, ever",
+  why:"Cheapest, fastest remaining option with zero ongoing admin. You've already completed 'Cert Prep: Scrum Master,' 'Scrum: The Basics,' and several Agile/Scrum foundation courses via LinkedIn Learning, so PSM I is largely a formalisation of ground you've already covered. Chosen over CSM because CSM requires a mandatory paid course and renews every 2 years.",
+  jobMap:"Not typically named directly in programme-manager postings, but adds team-level Scrum credibility.",
+  keywords:["scrum master","scrum","agile","psm"],
+  paths:{
+    programme:{tier:"useful", note:"Nice-to-have for speaking fluently to delivery teams, not a named requirement."},
+    transformation:{tier:"useful", note:"Helps when coaching teams through agile-based transformation work."},
+    consultant:{tier:"later", note:"Low priority — AI/governance credentials carry more weight for your niche."}
+  }
+},
+{
+  id:"change-mgmt", name:"Change Management Practitioner (Prosci or APMG)", pillar:"Project Management", category:"Change / adoption", format:"Certification",
+  priority:"amber", priorityLabel:"Strong differentiator — do 5th", order:5,
+  hours:"~30–40 hrs", cost:"~£1,000–£1,800 bundled",
+  requirements:"None mandatory",
+  renewal:"Varies by body, typically CPD-based",
+  why:"You're not just delivering systems, you're driving adoption of AI-based tools across teams navigating a restructure. You've already completed 'Change Management Foundations,' 'Change Management for Projects,' and 'Managing Change on an Agile Project' via LinkedIn Learning — a genuine primer already in place, which makes the formal Practitioner certification a natural, lower-friction next step rather than a cold start.",
+  jobMap:"Not usually a named requirement, but particularly relevant for language-services and transformation roles where adoption is the real challenge.",
+  keywords:["change management","adoption","prosci","organisational change","transformation"],
+  paths:{
+    programme:{tier:"useful", note:"Helps at senior programme level where benefits realisation depends on adoption, not just delivery."},
+    transformation:{tier:"core", note:"Digital transformation lives or dies on adoption — this is a core credential for the role."},
+    consultant:{tier:"core", note:"Directly relevant to your niche: language-services transformation is fundamentally an adoption problem."}
+  }
+},
+{
+  id:"ssbb", name:"Six Sigma Black Belt", pillar:"Project Management", category:"Process / quality", format:"Certification",
+  priority:"amber", priorityLabel:"Later — tie to a real project", order:6,
+  hours:"~80–100+ hrs, project-based", cost:"~£350–£450 (ASQ); cheaper via IASSC/CSSC",
+  requirements:"Usually requires a completed improvement project as evidence",
+  renewal:"No fixed renewal — varies by issuing body",
+  why:"Valuable process/quality differentiator, but the heaviest project-evidence requirement of the lighter-weight options. You've already completed 'Six Sigma Foundations' and 'Process Improvement Foundations' via LinkedIn Learning, so the conceptual groundwork is there — Black Belt itself is still best timed to a real improvement project (e.g. HAI portal work).",
+  jobMap:"Not commonly named in PM/programme postings, but pairs well with your automation/AI apprenticeship angle for a CDO-track narrative.",
+  keywords:["six sigma","black belt","process improvement","quality","dmaic"],
+  paths:{
+    programme:{tier:"later", note:"Optional differentiator once you have a completed improvement project to point to."},
+    transformation:{tier:"later", note:"Complements process-automation work but not a priority next step."},
+    consultant:{tier:"skip", note:"Not a priority for your consulting niche — AI/governance credentials matter more."}
+  }
+},
+{
+  id:"csm", name:"CSM (Certified ScrumMaster)", pillar:"Project Management", category:"Agile / Scrum", format:"Certification",
+  priority:"red", priorityLabel:"Skip", order:7,
+  hours:"~14–16 hrs mandatory course", cost:"£700–£1,400 bundled",
+  requirements:"Mandatory 2-day trainer-led course",
+  renewal:"Every 2 years — ~$100 + 20 SEUs",
+  why:"Costlier and higher-admin than PSM I for a comparable outcome.",
+  jobMap:"Not a differentiator over PSM for your target roles.",
+  keywords:["csm","certified scrummaster","scrum alliance"],
+  paths:{
+    programme:{tier:"skip", note:"PSM I covers the same ground for less cost and admin."},
+    transformation:{tier:"skip", note:"Not worth the ongoing renewal burden."},
+    consultant:{tier:"skip", note:"Skip in favour of PSM I."}
+  }
+},
+{
+  id:"pmp", name:"PMP", pillar:"Project Management", category:"Project management", format:"Certification",
+  priority:"amber", priorityLabel:"Only if a role requires it", order:8,
+  hours:"~150–200 hrs", cost:"£325 (member) / £445 (non-member) + ~£110/yr PMI membership",
+  requirements:"36–60 months leading projects + 35 contact hrs formal PM education (documented & auditable)",
+  renewal:"Every 3 years, 60 PDUs + fee",
+  why:"Heaviest documentation and study load of any option here. PRINCE2 already covers similar governance ground for UK-market roles at a fraction of the effort.",
+  jobMap:"Listed as one of several accepted PMI options on DWP-type postings, but PRINCE2/MSP already satisfy the same line for less effort.",
+  keywords:["pmp","project management professional","pmi"],
+  paths:{
+    programme:{tier:"later", note:"Only pursue if a specific target role explicitly names PMP over PRINCE2/MSP."},
+    transformation:{tier:"skip", note:"Disproportionate effort for this path — MSP and Change Management matter more."},
+    consultant:{tier:"skip", note:"Not a differentiator for your consulting niche."}
+  }
+},
+{
+  id:"capm", name:"CAPM", pillar:"Project Management", category:"Project management (entry-level)", format:"Certification",
+  priority:"red", priorityLabel:"Skip", order:9,
+  hours:"~20–30 hrs", cost:"~£118–£157",
+  requirements:"None — entry-level, designed for people with little to no PM experience",
+  renewal:"Every 5 years",
+  why:"Below your experience level. With ~19 years at RWS, this wouldn't add credibility.",
+  jobMap:"Technically accepted as one of several PMI options on some postings, but PRINCE2/MSP signal your seniority far better.",
+  keywords:["capm","entry level project management"],
+  paths:{
+    programme:{tier:"skip", note:"Below your experience level."},
+    transformation:{tier:"skip", note:"Not relevant."},
+    consultant:{tier:"skip", note:"Not relevant."}
+  }
+},
+{
+  id:"itil4", name:"ITIL 4 Foundation", pillar:"Project Management", category:"Digital service management", format:"Certification",
+  priority:"grey", priorityLabel:"Optional CV keyword", order:10,
+  hours:"~10–15 hrs", cost:"~£300–£400",
+  requirements:"None",
+  renewal:"No renewal at Foundation level",
+  why:"More of a CV keyword than a deep skill-builder, but relevant since it touches your 'Digital Delivery Manager' title directly.",
+  jobMap:"Listed as one of several accepted qualifications on some DWP-type postings alongside PRINCE2/MSP/PMI options.",
+  keywords:["itil","service management","it service"],
+  paths:{
+    programme:{tier:"useful", note:"Named on some postings as an accepted alternative qualification."},
+    transformation:{tier:"useful", note:"Relevant service-management vocabulary for a transformation-lead conversation."},
+    consultant:{tier:"skip", note:"Not a priority for your niche."}
+  }
+},
+{
+  id:"togaf", name:"TOGAF (Enterprise Architecture)", pillar:"Project Management", category:"Enterprise architecture", format:"Certification",
+  priority:"grey", priorityLabel:"Later — architecture/strategy stage", order:11,
+  hours:"~60–80 hrs", cost:"~£1,000–£1,500",
+  requirements:"None — exam-based, no experience audit",
+  renewal:"No fixed renewal",
+  why:"The standard language for how technology, data, and process architecture align to business strategy — a step beyond programme delivery into shaping the target operating model. Worth knowing about rather than doing yet.",
+  jobMap:"Becomes relevant once you're assessed against target-operating-model or platform-strategy scope.",
+  keywords:["togaf","enterprise architecture","target operating model"],
+  paths:{
+    programme:{tier:"skip", note:"Not typical for programme/delivery manager postings."},
+    transformation:{tier:"later", note:"Relevant once your scope moves toward architecture/target operating model, not immediately."},
+    consultant:{tier:"skip", note:"Not a near-term priority for your niche."}
+  }
+},
+{
+  id:"mop", name:"MoP (Management of Portfolios)", pillar:"Project Management", category:"Portfolio management", format:"Certification",
+  priority:"grey", priorityLabel:"Later — full portfolio scope", order:12,
+  hours:"~30–40 hrs", cost:"Similar band to MSP",
+  requirements:"Foundation → Practitioner",
+  renewal:"Every 3 years",
+  why:"Genuinely portfolio-director level — premature until you're managing a full portfolio, not four workstreams within one programme.",
+  jobMap:"Explicitly named first on the DWP Digital Portfolio Manager qualification list — the natural next step after MSP.",
+  keywords:["mop","management of portfolios","portfolio director"],
+  paths:{
+    programme:{tier:"later", note:"Natural step after MSP once you move toward Portfolio Director-level roles."},
+    transformation:{tier:"skip", note:"Not typically required for this path."},
+    consultant:{tier:"skip", note:"Not relevant to your niche."}
+  }
+},
+{
+  id:"pmq", name:"APM PMQ", pillar:"Project Management", category:"Project management (UK)", format:"Certification",
+  priority:"grey", priorityLabel:"Alternative to PRINCE2/MSP", order:13,
+  hours:"~40–60 hrs", cost:"~£450–£600",
+  requirements:"None mandatory",
+  renewal:"No fixed renewal",
+  why:"UK-specific and well respected in programme/portfolio roles, run by the Association for Project Management. Worth considering only if targeting APM-aligned employers.",
+  jobMap:"Listed as an accepted alternative to PRINCE2/MSP on DWP-type postings — a substitute, not an addition, to your planned stack.",
+  keywords:["apm pmq","association for project management"],
+  paths:{
+    programme:{tier:"useful", note:"Substitute for PRINCE2/MSP if targeting APM-aligned employers specifically."},
+    transformation:{tier:"skip", note:"Not a priority for this path."},
+    consultant:{tier:"skip", note:"Not relevant to your niche."}
+  }
+},
+{
+  id:"cbap", name:"CBAP (Business Analysis)", pillar:"Project Management", category:"Business analysis", format:"Certification",
+  priority:"red", priorityLabel:"Skip", order:14,
+  hours:"Heavy — extensive documented experience", cost:"~£300–£450 exam fee",
+  requirements:"7,500 hours of BA experience, documented and audited",
+  renewal:"Every 3 years — CDUs",
+  why:"Strong overlap with what you already do, but a heavier, experience-audited credential. Disproportionate effort for the incremental signal it'd add.",
+  jobMap:"Not commonly named in your target role postings; skip in favour of programme-level credentials.",
+  keywords:["cbap","business analysis","iiba"],
+  paths:{
+    programme:{tier:"skip", note:"Disproportionate effort for the signal it adds."},
+    transformation:{tier:"skip", note:"Not a priority."},
+    consultant:{tier:"skip", note:"Not a priority."}
+  }
+},
+{
+  id:"safe", name:"SAFe Agilist", pillar:"Project Management", category:"Scaled agile", format:"Certification",
+  priority:"grey", priorityLabel:"Only if RWS adopts SAFe", order:15,
+  hours:"~15–20 hrs", cost:"~£700–£900 (course + exam)",
+  requirements:"None mandatory",
+  renewal:"Annual renewal fee",
+  why:"Only worth pursuing if RWS moves toward formal Scaled Agile Framework adoption. Not worth adding speculatively given the annual renewal cost.",
+  jobMap:"Not relevant to current target roles; revisit only if your organisation formally adopts SAFe.",
+  keywords:["safe agilist","scaled agile framework"],
+  paths:{
+    programme:{tier:"skip", note:"Not relevant unless RWS adopts SAFe formally."},
+    transformation:{tier:"later", note:"Revisit only if scaled agile becomes organisationally relevant."},
+    consultant:{tier:"skip", note:"Not relevant to your niche."}
+  }
+},
+{
+  id:"ai900", name:"Microsoft Certified: Azure AI Fundamentals (AI-900)", pillar:"AI, Data & Cloud", category:"AI fundamentals", format:"Certification",
+  priority:"grey", priorityLabel:"Lower priority now — finish IBM/Google first", order:18,
+  hours:"~10–15 hrs (free Microsoft Learn path)", cost:"~£85 exam fee",
+  requirements:"None",
+  renewal:"No renewal currently required at Fundamentals level",
+  why:"Originally flagged as the fastest AI-credibility win, but your CV shows you're already progressing through both an IBM Generative AI Engineering track and a Google AI Professional Certificate. Finishing either of those is a better use of study time than starting a third, more basic fundamentals badge — revisit AI-900 only if a specific target employer is Microsoft/Azure-centric.",
+  jobMap:"Useful only if a specific employer or client environment is Azure-based; IBM/Google credentials already cover the general AI-literacy signal.",
+  keywords:["ai-900","azure ai","microsoft ai","ai fundamentals"],
+  paths:{
+    programme:{tier:"skip", note:"Not essential, and lower priority than finishing the IBM/Google tracks already underway."},
+    transformation:{tier:"later", note:"Add only if a target employer's stack is specifically Azure-centric — otherwise finish IBM/Google first."},
+    consultant:{tier:"later", note:"Two AI credentials already in progress cover this ground; only add if an Azure-specific client need arises."}
+  }
+},
+{
+  id:"google-ai", name:"Google AI Essentials / Google Cloud Digital Leader", pillar:"AI, Data & Cloud", category:"AI fundamentals", format:"Certification",
+  priority:"amber", priorityLabel:"Complementary, vendor-neutral option", order:17,
+  hours:"~10–15 hrs", cost:"~£99 (Digital Leader) or lower via Coursera subscription for AI Essentials",
+  requirements:"None",
+  renewal:"Digital Leader typically valid ~3 years; AI Essentials has no renewal",
+  why:"Broadens your AI credibility beyond Microsoft-only signalling, especially useful if target organisations run on Google Workspace/Cloud rather than Microsoft.",
+  jobMap:"Not commonly named directly, but a reasonable complement once AI-900 is done.",
+  keywords:["google ai","cloud digital leader","gcp"],
+  paths:{
+    programme:{tier:"skip", note:"Not a priority for this path."},
+    transformation:{tier:"useful", note:"Useful second AI-fundamentals credential once AI-900 is complete."},
+    consultant:{tier:"useful", note:"Broadens vendor-neutral positioning for consulting clients."}
+  }
+},
+{
+  id:"aws-ai", name:"AWS Certified AI Practitioner", pillar:"AI, Data & Cloud", category:"AI fundamentals", format:"Certification",
+  priority:"grey", priorityLabel:"Only if AWS-heavy clients", order:18,
+  hours:"~15–20 hrs", cost:"~£85–100",
+  requirements:"None",
+  renewal:"Every 3 years",
+  why:"Third major cloud vendor AI credential — only worth adding if you're consistently seeing AWS environments in target organisations. AI-900 alone covers the general 'AI fundamentals' signal for most audiences.",
+  jobMap:"Not commonly named; add only if a specific client or role is AWS-centric.",
+  keywords:["aws ai","amazon web services","cloud practitioner"],
+  paths:{
+    programme:{tier:"skip", note:"Not relevant to this path."},
+    transformation:{tier:"later", note:"Add only if your organisation's stack is AWS-centric."},
+    consultant:{tier:"later", note:"Add only if a target client base is AWS-centric."}
+  }
+},
+{
+  id:"aigp", name:"AIGP — Artificial Intelligence Governance Professional (IAPP)", pillar:"AI, Data & Cloud", category:"AI governance", format:"Certification",
+  priority:"amber", priorityLabel:"Growing niche differentiator", order:19,
+  hours:"~40–60 hrs", cost:"~£450–550 exam (IAPP membership may apply)",
+  requirements:"None mandatory, though a privacy/compliance background helps",
+  renewal:"Periodic CPE-based, similar to other IAPP certifications",
+  why:"AI governance was flagged in our consulting-demand discussion as a fast-growing niche gaining real traction. Particularly relevant given your IP/legal-tech and multi-jurisdictional compliance background.",
+  jobMap:"Not yet commonly named in mainstream job postings, but increasingly requested in AI governance and compliance consulting engagements.",
+  keywords:["aigp","ai governance","iapp","ai compliance","eu ai act"],
+  paths:{
+    programme:{tier:"skip", note:"Not relevant to programme-manager postings."},
+    transformation:{tier:"useful", note:"Useful for transformation leads dealing with AI rollout governance and risk."},
+    consultant:{tier:"core", note:"A genuine niche differentiator, directly aligned with your IP/legal-tech, multi-jurisdictional background."}
+  }
+},
+{
+  id:"ibm-genai-eng", name:"IBM Generative AI Engineering Professional Certificate", pillar:"AI, Data & Cloud", category:"AI fundamentals", format:"Professional Certificate",
+  priority:"amber", priorityLabel:"Foundation done, professional cert unconfirmed", order:16, status:"in_progress",
+  hours:"~60–100 hrs (multi-course Coursera programme)", cost:"~£35–45/month Coursera subscription while active",
+  requirements:"'Introduction to Artificial Intelligence (AI) by IBM' is confirmed complete on LinkedIn (issued Jul 2025). The full Generative AI Engineering Professional Certificate doesn't yet show as issued — worth checking your Coursera progress directly to see where you actually are.",
+  renewal:"None — certificate of completion, doesn't expire",
+  why:"Your CV mentions this as in progress, and the foundational IBM course is confirmed complete, but the professional certificate itself hasn't appeared on your LinkedIn yet — that either means it's still underway or has stalled. Worth a quick check on Coursera to see real progress; if it's stalled, the completed Google AI Professional Certificate already covers similar ground, so this may not need finishing.",
+  jobMap:"IBM-branded AI credentials are well recognised, but with the Google AI Professional Certificate already complete, this is now a 'nice to finish' rather than essential.",
+  keywords:["ibm","generative ai","genai","ai engineering"],
+  paths:{
+    programme:{tier:"later", note:"Not essential for programme-manager postings."},
+    transformation:{tier:"useful", note:"Worth finishing if genuinely close, but the completed Google AI Professional Certificate already covers the core signal."},
+    consultant:{tier:"useful", note:"A second AI professional certificate adds weight, but isn't essential given the Google one is done."}
+  }
+},
+{
+  id:"google-ai-prof", name:"Google AI Professional Certificate", pillar:"AI, Data & Cloud", category:"AI fundamentals", format:"Professional Certificate",
+  priority:"green", priorityLabel:"Completed", order:17, status:"completed",
+  hours:"Completed", cost:"Already invested",
+  requirements:"Completed — confirmed via LinkedIn (issued May 2026), alongside the Google AI Specialization and individual modules (AI for App Building, Data Analysis, Content Creation, Writing & Communicating, Research & Insights, Brainstorming & Planning) plus Google Cloud's Introduction to Generative AI, Introduction to Large Language Models, and Introduction to Responsible AI",
+  renewal:"None — certificate of completion, doesn't expire",
+  why:"Confirmed complete via your LinkedIn credentials (issued May 2026) — the CV's 'working towards' language was outdated. This is a genuinely strong, well-rounded AI credential once you add the supporting Google Cloud modules also on your LinkedIn. Don't undersell this one — it's a real asset for both the Transformation Lead and Consultant paths.",
+  jobMap:"Google-branded AI credentials carry solid recognition, particularly for organisations using Google Workspace/Cloud. This is complete and ready to lead with in applications and LinkedIn positioning.",
+  keywords:["google ai","google cloud","ai professional certificate","generative ai","responsible ai","large language models"],
+  paths:{
+    programme:{tier:"later", note:"Not essential for programme-manager postings, but a genuine differentiator worth mentioning."},
+    transformation:{tier:"core", note:"Already-completed, well-rounded AI credential — lead with this in transformation-lead conversations."},
+    consultant:{tier:"core", note:"A completed, multi-module AI credential is strong proof-of-skill for AI consulting positioning — already done, use it."}
+  }
+},
+{
+  id:"coursera-ds", name:"IBM & Darden Digital Strategy Specialization (Coursera)", pillar:"Digital Strategy & Leadership", category:"Digital strategy", format:"Course / Specialization",
+  priority:"amber", priorityLabel:"Confirmed LinkedIn value, good mid-cost bridge", order:20,
+  hours:"~40–60 hrs across 6 courses", cost:"~£35–45/month Coursera subscription (typically 2–3 months to complete)",
+  requirements:"None",
+  renewal:"None — certificate of completion, doesn't expire",
+  why:"We confirmed Coursera certificates hold genuine LinkedIn/employer value. This specialization covers cloud computing, data integrity, and digital platforms.",
+  jobMap:"Not a named 'requirement' anywhere, but strengthens the digital-strategy narrative for transformation-lead and CDO-track conversations.",
+  keywords:["digital strategy","coursera","ibm darden","cloud computing"],
+  paths:{
+    programme:{tier:"skip", note:"Not a priority for this path."},
+    transformation:{tier:"core", note:"Directly relevant — covers the strategic digital-platform content this path needs."},
+    consultant:{tier:"useful", note:"Adds strategic vocabulary and a recognised credential for consulting pitches."}
+  }
+},
+{
+  id:"bpm-institute", name:"BPM Institute — Digital Transformation Specialist Certificate", pillar:"Digital Strategy & Leadership", category:"Process automation", format:"Certification",
+  priority:"grey", priorityLabel:"Deep but heavier investment", order:21,
+  hours:"Heavy — multi-course (DT 101, Low/No-Code, Hyperautomation, Process Mining, RPA, BPMN)", cost:"~$1,500–2,500 depending on bundle",
+  requirements:"None",
+  renewal:"None typical",
+  why:"Deep, practitioner-level process-automation content directly relevant to your D365/Recordals and portal digitalisation work — a heavier investment, best timed once direction is validated.",
+  jobMap:"Not commonly named as a requirement; more of a depth credential for process-automation specialism.",
+  keywords:["bpm","process automation","rpa","hyperautomation","low-code","no-code"],
+  paths:{
+    programme:{tier:"skip", note:"Not relevant to this path."},
+    transformation:{tier:"useful", note:"Directly relevant to your process-automation work; consider once direction is validated."},
+    consultant:{tier:"useful", note:"Adds process-automation depth relevant to digitising language-services operations."}
+  }
+},
+{
+  id:"mit-dt", name:"MIT Professional Education — Digital Transformation in the AI Age", pillar:"Digital Strategy & Leadership", category:"Executive programme", format:"Executive Programme",
+  priority:"grey", priorityLabel:"Aspirational — CDO-calibre", order:22,
+  hours:"9 months, ~5–8 hrs/week", cost:"~$15,950",
+  requirements:"Senior professional background (informal)",
+  renewal:"None",
+  why:"Premium, CDO-calibre credential that signals genuine executive readiness. Aspirational rather than immediate.",
+  jobMap:"Not a named requirement anywhere, but the kind of credential that differentiates at true CDO-candidate level.",
+  keywords:["mit","executive programme","cdo","digital transformation ai age"],
+  paths:{
+    programme:{tier:"skip", note:"Not relevant at this career stage."},
+    transformation:{tier:"later", note:"Aspirational — revisit once closer to CDO-track interviews or with employer sponsorship."},
+    consultant:{tier:"later", note:"Could strengthen premium consulting positioning eventually, not a near-term priority."}
+  }
+},
+{
+  id:"stanford-dt", name:"Stanford — Digital Transformation Programme", pillar:"Digital Strategy & Leadership", category:"Executive programme", format:"Executive Programme",
+  priority:"grey", priorityLabel:"Aspirational — alternative to MIT", order:23,
+  hours:"8-course programme, several months", cost:"~$10,000+",
+  requirements:"None formal",
+  renewal:"None",
+  why:"Similar positioning to the MIT programme — connects business functions and technology at an executive level.",
+  jobMap:"Same positioning as MIT — a premium differentiator for true CDO-candidate level, not a near-term step.",
+  keywords:["stanford","executive programme","digital transformation"],
+  paths:{
+    programme:{tier:"skip", note:"Not relevant at this career stage."},
+    transformation:{tier:"later", note:"Aspirational alternative to the MIT programme."},
+    consultant:{tier:"later", note:"Not a near-term priority."}
+  }
+},
+{
+  id:"linkedin-portfolio", name:"365 Days of LinkedIn Learning — Cross-Functional Portfolio", pillar:"Portfolio & Positioning", category:"Practical action", format:"Learning Portfolio",
+  priority:"green", priorityLabel:"Genuine breadth — underused asset", order:23.5, status:"in_progress",
+  hours:"Ongoing — ~150+ courses completed to date", cost:"LinkedIn Learning subscription",
+  requirements:"None — self-driven daily habit, already well underway",
+  renewal:"Ongoing habit, not a credential requiring renewal",
+  why:"Your LinkedIn shows a genuinely wide-ranging body of completed coursework: Agile & Scrum (Foundations through Scrum Master prep), Change Management (Foundations, Managing Change on an Agile Project), Six Sigma Foundations and Process Improvement, Enterprise & Software Architecture Foundations, Cloud (Architecture, Security, Migration Strategy, Kubernetes), DevOps Foundations, GDPR/Data Governance/COBIT, Product Management and UX (Figma, research, accessibility), Business Analysis, Digital Strategy and Digital Transformation for Leaders in the AI Era, plus a strong AI cluster (Generative AI ethics, agentic AI, AI for product/leadership/data analysis). This breadth is a real differentiator — few candidates can show fluency across this many domains — but it's currently scattered across individual course completions rather than packaged as a coherent story.",
+  jobMap:"Not a single named credential on any job spec, but the combined breadth directly supports the Digital Transformation Lead and Consultant paths, where bridging multiple domains (technical, process, AI, people) is exactly the value proposition. Worth curating into a one-page 'capability map' for CV/LinkedIn/interview use rather than leaving as 150 separate line items.",
+  keywords:["linkedin learning","365 days","agile","change management","six sigma","cloud","devops","ux","product management","digital transformation","gdpr","enterprise architecture"],
+  paths:{
+    programme:{tier:"useful", note:"Broad primers help in interviews, but structured certifications (PRINCE2, MSP) carry more formal weight for this path."},
+    transformation:{tier:"core", note:"This breadth IS the transformation-lead value proposition — technical, process, AI, and people fluency in one profile. Curate it into a visible narrative."},
+    consultant:{tier:"core", note:"Directly supports the 'rare combination' positioning — very few consultants can speak credibly across this many domains at once."}
+  }
+},
+{
+  id:"case-studies", name:"Build 2–3 consulting case studies from real projects", pillar:"Portfolio & Positioning", category:"Practical action", format:"Practice / Habit",
+  priority:"amber", priorityLabel:"Proof points matter more than another badge", order:24,
+  hours:"~10–20 hrs total to write up, ongoing upkeep", cost:"£0",
+  requirements:"None",
+  renewal:"Living portfolio — update periodically as new projects complete",
+  why:"Flagged in our consulting roadmap as the fastest way to build credibility before paying clients exist. Reframe real HAI/portal work as 'challenge → action → measurable outcome' case studies.",
+  jobMap:"Not certificate-based, but directly requested by consulting-oriented job specs and client conversations as evidence of impact.",
+  keywords:["case study","portfolio","proof points"],
+  paths:{
+    programme:{tier:"skip", note:"Less critical when applying via structured job postings with formal qualifications."},
+    transformation:{tier:"useful", note:"Strong internal positioning tool for promotion or lateral moves."},
+    consultant:{tier:"core", note:"Essential — this is what actually wins consulting engagements, more than any single certificate."}
+  }
+},
+{
+  id:"linkedin-habit", name:"Weekly LinkedIn content habit (transformation/consulting insights)", pillar:"Portfolio & Positioning", category:"Practical action", format:"Practice / Habit",
+  priority:"amber", priorityLabel:"You already have the infrastructure for this", order:25,
+  hours:"~1–2 hrs/week ongoing", cost:"£0",
+  requirements:"None",
+  renewal:"Ongoing habit",
+  why:"Builds credibility while you're still learning. You already have the infrastructure via your 365 Days of LinkedIn Learning challenge.",
+  jobMap:"Not certificate-based, but consistently cited as how early-stage consultants land first clients.",
+  keywords:["linkedin","content","personal brand"],
+  paths:{
+    programme:{tier:"later", note:"Nice-to-have for visibility, not essential for structured job applications."},
+    transformation:{tier:"useful", note:"Builds internal and external visibility as a transformation thinker."},
+    consultant:{tier:"core", note:"Core to the go-to-market plan — building in public while still learning."}
+  }
+},
+{
+  id:"ai-practice", name:"Daily hands-on AI tool practice with a consultant's eye", pillar:"Portfolio & Positioning", category:"Practical action", format:"Practice / Habit",
+  priority:"amber", priorityLabel:"Turns 'I use AI' into 'I can consult on AI'", order:26,
+  hours:"~30 min/day ongoing", cost:"£0 (or tool subscriptions)",
+  requirements:"None",
+  renewal:"Ongoing habit",
+  why:"Document what problems AI tools solve and where they fail in your actual work context (IP Meetings Hub, apprenticeship tracker).",
+  jobMap:"Not certificate-based, but the practical foundation underneath every AI-related credential and case study.",
+  keywords:["ai tools","hands-on practice","claude","chatgpt"],
+  paths:{
+    programme:{tier:"skip", note:"Not essential for this path."},
+    transformation:{tier:"useful", note:"Builds practical fluency to complement AI-900 and governance credentials."},
+    consultant:{tier:"core", note:"The daily practice that makes your AI credentials and case studies credible rather than theoretical."}
+  }
+}
+];
+
+/* ============ LINKS (exam bodies / course providers) ============ */
+const LINKS = {
+  "agilepm-p": { exam:{label:"APMG — AgilePM Practitioner (book exam)", url:"https://apmg-international.com/product/agile-project-management-agilepmr-certification/agilepm-practitioner"}, prep:{label:"Agile Business Consortium — guidance", url:"https://www.agilebusiness.org/"} },
+  "prince2-p": { exam:{label:"PeopleCert — PRINCE2 exam", url:"https://www.peoplecert.org/browse-certifications/project-programme-and-portfolio-management/PRINCE2-2"} },
+  "msp": { exam:{label:"PeopleCert — MSP exam", url:"https://www.peoplecert.org/browse-certifications/project-programme-and-portfolio-management/MSP-6"} },
+  "psm1": { exam:{label:"Scrum.org — PSM I exam", url:"https://www.scrum.org/assessments/professional-scrum-master-i-certification"} },
+  "change-mgmt": { exam:{label:"Prosci — certification", url:"https://www.prosci.com/certifications"}, prep:{label:"APMG — alternative route", url:"https://www.apmg-international.com/product/change-management"} },
+  "ssbb": { exam:{label:"ASQ — Six Sigma Black Belt", url:"https://asq.org/cert/six-sigma-black-belt"} },
+  "csm": { exam:{label:"Scrum Alliance — CSM exam", url:"https://www.scrumalliance.org/get-certified/scrum-master-track/certified-scrummaster"} },
+  "pmp": { exam:{label:"PMI — PMP exam", url:"https://www.pmi.org/certifications/project-management-pmp"} },
+  "capm": { exam:{label:"PMI — CAPM exam", url:"https://www.pmi.org/certifications/certified-associate-capm"} },
+  "itil4": { exam:{label:"PeopleCert — ITIL 4 Foundation", url:"https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil-4-foundation-2565"} },
+  "togaf": { exam:{label:"The Open Group — TOGAF", url:"https://www.opengroup.org/togaf"} },
+  "mop": { exam:{label:"PeopleCert — MoP exam", url:"https://www.peoplecert.org/browse-certifications/project-programme-and-portfolio-management/MoP-4"} },
+  "pmq": { exam:{label:"APM — PMQ", url:"https://www.apm.org.uk/qualifications-and-training/project-management-qualification-pmq/"} },
+  "cbap": { exam:{label:"IIBA — CBAP", url:"https://www.iiba.org/business-analysis-certifications/cbap/"} },
+  "safe": { exam:{label:"Scaled Agile — SAFe Agilist", url:"https://scaledagile.com/certifications/safe-agilist-certification/"} },
+  "ai900": { exam:{label:"Microsoft Learn — AI-900", url:"https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-fundamentals/"} },
+  "google-ai": { exam:{label:"Google Cloud — Digital Leader", url:"https://cloud.google.com/learn/certification/cloud-digital-leader"} },
+  "aws-ai": { exam:{label:"AWS — AI Practitioner", url:"https://aws.amazon.com/certification/certified-ai-practitioner/"} },
+  "aigp": { exam:{label:"IAPP — AIGP", url:"https://iapp.org/certify/aigp/"} },
+  "ibm-genai-eng": { prep:{label:"Coursera — IBM GenAI Engineering", url:"https://www.coursera.org/professional-certificates/ibm-generative-ai-engineering"} },
+  "google-ai-prof": { prep:{label:"Google — AI learning hub", url:"https://grow.google/ai/"} },
+  "coursera-ds": { prep:{label:"Coursera — Digital Strategy search", url:"https://www.coursera.org/search?query=digital%20strategy"} },
+  "bpm-institute": { exam:{label:"BPM Institute — certification", url:"https://www.bpminstitute.org/certification"} },
+  "mit-dt": { prep:{label:"MIT Professional Education", url:"https://professional.mit.edu/"} },
+  "stanford-dt": { prep:{label:"Stanford Online", url:"https://online.stanford.edu/"} },
+  "case-studies": { prep:{label:"LinkedIn Learning", url:"https://www.linkedin.com/learning/"} },
+  "linkedin-habit": { prep:{label:"LinkedIn", url:"https://www.linkedin.com/"} },
+  "ai-practice": { prep:{label:"Claude", url:"https://www.anthropic.com/claude"} },
+  "linkedin-portfolio": { prep:{label:"LinkedIn Learning", url:"https://www.linkedin.com/learning/"} }
+};
+
+/* ============ STATE ============ */
+let selectedId = null;
+let activePath = "all";
+let activeTier = "all";
+let selectedRoleId = null;
+let roles = [];
+
+/* ============ STORAGE HELPERS ============ */
+async function saveRoles(){
+  try{ await window.storage.set('target-roles', JSON.stringify(roles)); }catch(e){ console.error('save roles failed', e); }
+}
+async function loadRoles(){
+  try{
+    const res = await window.storage.get('target-roles');
+    roles = res ? JSON.parse(res.value) : [];
+  }catch(e){ roles = []; }
+}
+async function saveProfile(text, skills, version){
+  try{ await window.storage.set('profile', JSON.stringify({text, skills, version})); }catch(e){ console.error('save profile failed', e); }
+}
+async function loadProfile(){
+  try{
+    const res = await window.storage.get('profile');
+    return res ? JSON.parse(res.value) : {text:'', skills:[], version:0};
+  }catch(e){ return {text:'', skills:[], version:0}; }
+}
+
+/* ============ TAB SWITCHING ============ */
+function initTabs(){
+  document.querySelectorAll('.top-tab').forEach(tab=>{
+    tab.onclick = ()=>{
+      document.querySelectorAll('.top-tab').forEach(t=>t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-'+tab.dataset.tab).classList.add('active');
+    };
+  });
+}
+
+/* ============ EXPLORE TAB INIT ============ */
+function initExplore(){
+  const pathSel = document.getElementById('pathSelector');
+  Object.keys(PATHS).forEach(key=>{
+    const p = PATHS[key];
+    const card = document.createElement('div');
+    card.className = 'path-card' + (key==='all' ? ' active':'');
+    card.innerHTML = `<div class="path-title">${p.label}</div><div class="path-sub">${p.sub}</div>`;
+    card.onclick = ()=>{
+      activePath = key;
+      document.querySelectorAll('.path-card').forEach(c=>c.classList.remove('active'));
+      card.classList.add('active');
+      updateBanner();
+      buildTierChips();
+      render();
+    };
+    pathSel.appendChild(card);
+  });
+
+  const pillarSelect = document.getElementById('pillarFilter');
+  const pillars = [...new Set(DATA.map(d=>d.pillar))];
+  const allPillarOpt = document.createElement('option');
+  allPillarOpt.value = 'all'; allPillarOpt.textContent = 'All pillars';
+  pillarSelect.appendChild(allPillarOpt);
+  pillars.forEach(p=>{
+    const opt = document.createElement('option');
+    opt.value = p; opt.textContent = p;
+    pillarSelect.appendChild(opt);
+  });
+  pillarSelect.addEventListener('change', ()=>{ buildCategoryOptions(); render(); });
+
+  buildCategoryOptions();
+  buildTierChips();
+
+  document.getElementById('searchInput').addEventListener('input', render);
+  document.getElementById('categoryFilter').addEventListener('change', render);
+
+  document.getElementById('countTotal').textContent = DATA.length;
+
+  const sorted = [...DATA].sort((a,b)=>a.order-b.order);
+  selectedId = sorted[0].id;
+  render();
+}
+
+function buildCategoryOptions(){
+  const catSelect = document.getElementById('categoryFilter');
+  const pillarVal = document.getElementById('pillarFilter').value;
+  catSelect.innerHTML = '';
+  const allOpt = document.createElement('option');
+  allOpt.value = 'all'; allOpt.textContent = 'All categories';
+  catSelect.appendChild(allOpt);
+  const relevant = DATA.filter(d=> pillarVal==='all' || d.pillar===pillarVal);
+  const cats = [...new Set(relevant.map(d=>d.category))];
+  cats.forEach(c=>{
+    const opt = document.createElement('option');
+    opt.value = c; opt.textContent = c;
+    catSelect.appendChild(opt);
+  });
+}
+
+function buildTierChips(){
+  const chipRow = document.getElementById('tierChips');
+  chipRow.innerHTML = '';
+  const meta = activePath==='all' ? GLOBAL_META : TIER_META;
+  const allChip = document.createElement('div');
+  allChip.className = 'chip active';
+  allChip.textContent = 'All';
+  allChip.onclick = ()=>{ activeTier='all'; refreshChipActive(allChip); render(); };
+  chipRow.appendChild(allChip);
+  Object.keys(meta).forEach(key=>{
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.textContent = meta[key].label;
+    chip.onclick = ()=>{ activeTier=key; refreshChipActive(chip); render(); };
+    chipRow.appendChild(chip);
+  });
+  activeTier = 'all';
+}
+function refreshChipActive(el){
+  document.querySelectorAll('#tierChips .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function updateBanner(){
+  const banner = document.getElementById('pathBanner');
+  const p = PATHS[activePath];
+  if(p.banner){ banner.innerHTML = p.banner; banner.classList.add('show'); }
+  else { banner.classList.remove('show'); }
+}
+
+function getFiltered(){
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const pillarVal = document.getElementById('pillarFilter').value;
+  const catVal = document.getElementById('categoryFilter').value;
+
+  let list = DATA.filter(d=>{
+    const matchesQ = !q || (d.name+d.category+d.pillar+d.requirements+d.why).toLowerCase().includes(q);
+    const matchesPillar = pillarVal==='all' || d.pillar===pillarVal;
+    const matchesCat = catVal==='all' || d.category===catVal;
+    return matchesQ && matchesPillar && matchesCat;
+  });
+
+  if(activeTier!=='all'){
+    list = list.filter(d=>{
+      if(activePath==='all') return d.priority===activeTier;
+      const rel = d.paths[activePath];
+      return rel && rel.tier===activeTier;
+    });
+  }
+
+  if(activePath==='all'){
+    list.sort((a,b)=>a.order-b.order);
+  } else {
+    const rank = {core:0, useful:1, later:2, skip:3};
+    list.sort((a,b)=>{
+      const ra = rank[(a.paths[activePath]||{}).tier] ?? 4;
+      const rb = rank[(b.paths[activePath]||{}).tier] ?? 4;
+      if(ra!==rb) return ra-rb;
+      return a.order-b.order;
+    });
+  }
+  return list;
+}
+
+function render(){
+  const filtered = getFiltered();
+  document.getElementById('countShown').textContent = filtered.length;
+  const listPanel = document.getElementById('listPanel');
+  listPanel.innerHTML = '';
+  if(filtered.length===0){ listPanel.innerHTML = '<div class="no-results">No items match your filters.</div>'; }
+
+  let lastPillar = null;
+  filtered.forEach(d=>{
+    if(activePath==='all' && d.pillar!==lastPillar){
+      const header = document.createElement('div');
+      header.className = 'pillar-header';
+      header.textContent = d.pillar;
+      listPanel.appendChild(header);
+      lastPillar = d.pillar;
+    }
+    const card = document.createElement('div');
+    card.className = 'card' + (d.id===selectedId ? ' selected':'');
+    let badgeHtml;
+    if(d.status && STATUS_META[d.status]){
+      const sMeta = STATUS_META[d.status];
+      badgeHtml = `<div class="badge ${sMeta.badgeClass}">${sMeta.label}</div>`;
+    } else if(activePath==='all'){
+      const meta = GLOBAL_META[d.priority];
+      badgeHtml = `<div class="badge ${meta.badgeClass}">${d.priorityLabel}</div>`;
+    } else {
+      const rel = d.paths[activePath];
+      const meta = TIER_META[rel.tier];
+      badgeHtml = `<div class="badge ${meta.badgeClass}">${meta.label}</div>`;
+    }
+    card.innerHTML = `
+      <div class="card-top"><div class="card-name">${d.name}</div>${badgeHtml}</div>
+      <div class="card-meta">${d.category} · ${d.cost}</div>
+      <div class="format-tag">${d.format}</div>
+    `;
+    card.onclick = ()=>{ selectedId = d.id; render(); };
+    listPanel.appendChild(card);
+  });
+  renderDetail();
+}
+
+function renderDetail(){
+  const panel = document.getElementById('detailPanel');
+  const d = DATA.find(x=>x.id===selectedId);
+  if(!d){ panel.innerHTML = '<div class="empty-state">Select an item to see full details.</div>'; return; }
+
+  let priorityTagHtml;
+  if(d.status && STATUS_META[d.status]){
+    const sMeta = STATUS_META[d.status];
+    priorityTagHtml = `<div class="priority-tag badge ${sMeta.badgeClass}">${sMeta.label}</div>`;
+  } else if(activePath==='all'){
+    const meta = GLOBAL_META[d.priority];
+    priorityTagHtml = `<div class="priority-tag badge ${meta.badgeClass}">${d.priorityLabel}</div>`;
+  } else {
+    const rel = d.paths[activePath];
+    const meta = TIER_META[rel.tier];
+    priorityTagHtml = `<div class="priority-tag badge ${meta.badgeClass}">${meta.label} — ${PATHS[activePath].label}</div>`;
+  }
+
+  const pathCells = ['programme','transformation','consultant'].map(key=>{
+    const rel = d.paths[key];
+    const meta = TIER_META[rel.tier];
+    return `<div class="prel-cell"><div class="prel-name"><span class="badge ${meta.badgeClass}">${meta.label}</span> ${PATHS[key].label}</div><div class="prel-note">${rel.note}</div></div>`;
+  }).join('');
+
+  panel.innerHTML = `
+    <div class="detail-header">
+      <div>
+        <div class="detail-cat">${d.category}</div>
+        <h2>${d.name}</h2>
+        <div class="detail-pillar">${d.pillar} · ${d.format}</div>
+      </div>
+      ${priorityTagHtml}
+    </div>
+    <div class="stat-grid">
+      <div class="stat-cell"><div class="stat-label">Time investment</div><div class="stat-value">${d.hours}</div></div>
+      <div class="stat-cell"><div class="stat-label">Cost</div><div class="stat-value">${d.cost}</div></div>
+      <div class="stat-cell"><div class="stat-label">Requirements</div><div class="stat-value">${d.requirements}</div></div>
+      <div class="stat-cell"><div class="stat-label">Renewal</div><div class="stat-value">${d.renewal}</div></div>
+    </div>
+    <div class="section"><h4>Relevance by career path</h4><div class="path-relevance">${pathCells}</div></div>
+    <div class="section"><h4>Why this fits (or doesn't) for you</h4><p>${d.why}</p></div>
+    <div class="section"><h4>Job-spec / market mapping</h4><div class="job-box">${d.jobMap}</div></div>
+  `;
+}
+
+/* ============ ROLES TAB ============ */
+async function initRoles(){
+  await loadRoles();
+  document.getElementById('saveRoleBtn').onclick = onSaveRole;
+  document.getElementById('clearFormBtn').onclick = clearRoleForm;
+  renderRolesList();
+}
+
+function clearRoleForm(){
+  document.getElementById('roleTitleInput').value = '';
+  document.getElementById('roleOrgInput').value = '';
+  document.getElementById('roleNotesInput').value = '';
+  document.getElementById('roleReqInput').value = '';
+  document.getElementById('formTitle').textContent = 'Add a role';
+  selectedRoleId = null;
+}
+
+async function onSaveRole(){
+  const title = document.getElementById('roleTitleInput').value.trim();
+  const org = document.getElementById('roleOrgInput').value.trim();
+  const notes = document.getElementById('roleNotesInput').value.trim();
+  const req = document.getElementById('roleReqInput').value.trim();
+  if(!title){ alert('Please add at least a role title.'); return; }
+
+  if(selectedRoleId){
+    const idx = roles.findIndex(r=>r.id===selectedRoleId);
+    if(idx>-1){ roles[idx] = {...roles[idx], title, org, notes, req}; }
+  } else {
+    roles.push({ id:'role-'+Date.now(), title, org, notes, req, dateAdded: new Date().toISOString().slice(0,10) });
+  }
+  await saveRoles();
+  const status = document.getElementById('roleSaveStatus');
+  status.classList.add('show');
+  setTimeout(()=>status.classList.remove('show'), 2000);
+  clearRoleForm();
+  renderRolesList();
+}
+
+function renderRolesList(){
+  const list = document.getElementById('rolesList');
+  list.innerHTML = '';
+  if(roles.length===0){
+    list.innerHTML = '<div class="no-results">No roles saved yet — add one on the left.</div>';
+    renderRoleDetail(null);
+    return;
+  }
+  roles.slice().reverse().forEach(r=>{
+    const card = document.createElement('div');
+    card.className = 'role-card' + (r.id===selectedRoleId ? ' selected':'');
+    card.innerHTML = `
+      <div class="role-title">${r.title}</div>
+      <div class="role-org">${r.org || 'No organisation noted'}</div>
+      <div class="role-date">Added ${r.dateAdded}${r.notes ? ' · '+r.notes : ''}</div>
+    `;
+    card.onclick = ()=>{
+      selectedRoleId = r.id;
+      document.getElementById('roleTitleInput').value = r.title;
+      document.getElementById('roleOrgInput').value = r.org;
+      document.getElementById('roleNotesInput').value = r.notes;
+      document.getElementById('roleReqInput').value = r.req;
+      document.getElementById('formTitle').textContent = 'Edit role';
+      renderRolesList();
+    };
+    list.appendChild(card);
+  });
+  renderRoleDetail(roles.find(r=>r.id===selectedRoleId) || roles[roles.length-1]);
+}
+
+function renderRoleDetail(role){
+  const panel = document.getElementById('roleDetailPanel');
+  if(!role){ panel.innerHTML = '<div class="empty-state">Add your first role to see matched certificates.</div>'; return; }
+
+  const reqText = (role.req || '').toLowerCase();
+  let matches = [];
+  if(reqText){
+    matches = DATA.map(d=>{
+      const hitCount = d.keywords.filter(k=>reqText.includes(k)).length;
+      return {item:d, hitCount};
+    }).filter(m=>m.hitCount>0).sort((a,b)=>b.hitCount-a.hitCount);
+  }
+
+  const matchHtml = matches.length ? matches.map(m=>{
+    const meta = GLOBAL_META[m.item.priority];
+    return `<div class="match-item"><span class="mi-name">${m.item.name}</span><span class="badge ${meta.badgeClass}">${m.item.priorityLabel}</span></div>`;
+  }).join('') : '<div class="no-results">No keyword matches yet. Paste the role\'s requirements or full JD text into the form to see suggested certificates — or bring this role into the chat and ask directly.</div>';
+
+  panel.innerHTML = `
+    <h3 style="margin:0 0 4px; color:var(--primary); font-size:19px;">${role.title}</h3>
+    <div style="color:var(--secondary); font-size:13px; margin-bottom:4px;">${role.org || ''}</div>
+    <div style="color:var(--grey); font-size:11.5px; margin-bottom:18px;">Added ${role.dateAdded}${role.notes ? ' · '+role.notes : ''}</div>
+    <div class="section"><h4>Suggested relevant certificates (keyword match)</h4>${matchHtml}</div>
+    <div class="section"><h4>Saved requirements / notes text</h4><p style="white-space:pre-wrap; font-size:13px; color:var(--secondary);">${role.req || '<em>No requirements text saved for this role yet.</em>'}</p></div>
+  `;
+}
+
+/* ============ SKILLS TAB ============ */
+const PROFILE_VERSION = 3;
+
+const CV_DEFAULT_TEXT = `Loles Olaya — Technical Program Manager, 18+ years in localisation, digital transformation, and enterprise platform delivery. Based in Sheffield, UK.
+
+LINKEDIN ABOUT (as of Jul 2026)
+"Program Manager with 18 years of experience bridging technical and business teams to deliver complex digital programmes. Currently part of a digital team delivering transformation projects across IP and localisation services. My roots are in localisation, building expertise in cross-functional delivery, stakeholder management, and continuous improvement. Now focused on growing that foundation in the agile and digital space. Currently working through a 365-day LinkedIn Learning challenge in platform leadership, with completed coursework in Customer Experience, Journey Mapping, and working towards additional AgilePM and Scrum certifications. Passionate about making complex services simpler and growing into senior digital leadership."
+
+PROFESSIONAL SUMMARY (CV)
+Results-driven Technical Program Manager spanning localisation, digital transformation, and enterprise platform delivery. Currently bridging technical and business teams at RWS, most recently leading the successful launch of HAI, RWS's first AI-powered digital self-service platform. Combines deep localisation domain expertise with growing capabilities in agile delivery, digital platforms, and AI-enhanced workflows.
+
+CURRENT ROLE
+Technical Program Manager (Digital Transformation) | RWS — Mar 2024–Present
+Lead technical programme manager for the Digital Platforms team; primary liaison between technical and business stakeholders; led the successful launch of HAI; manages programme governance, risk/issue tracking, dependency management; drives platform adoption and continuous improvement; subject matter expert on localisation technology and processes.
+
+PRIOR ROLES (RWS/SDL)
+- Technical Program Manager, Business Transformation Office (Mar 2023–Mar 2024)
+- Program Manager, Special Projects (Jan 2021–Mar 2023) — internal localisation, Service Readiness/new tech implementation, business unit integration, interim Interpreting team manager
+- Program Manager, North America Team (Mar 2020–Jan 2021) — managed 10 PMs across US/Canada/India/Poland/Spain
+- Program Manager, UK Team (May 2017–Mar 2020) — managed 10 PMs across EMEA/APAC, £5M client portfolio
+- Senior Project Manager (Nov 2014–May 2017)
+- Project Coordinator/Manager (May 2008–Nov 2014)
+- Translator, SDL Spain/Sheffield (Sep 2006–Mar 2008)
+
+EDUCATION
+- BA in Translation and Interpreting, University of Granada, Spain (2002–2006) — Spanish/English, French, German. EN-ES Official Sworn Translator (Spanish Ministry of Foreign Affairs).
+- Erasmus, University of Wolverhampton, UK (2003–2004)
+- Erasmus, Cologne University of Applied Sciences, Germany (2007) — Zertifikat Deutsch B1
+
+FORMAL CERTIFICATIONS (confirmed via LinkedIn credentials, Jul 2026)
+- AgilePM® v3 Foundation — APMG International (issued Jan 2026). NOTE: Practitioner is NOT yet held — CV listing of "Practitioner" was inaccurate; Foundation only is correct.
+- Google AI Professional Certificate — Coursera/Google (issued May 2026) — COMPLETE, including Google AI Specialization and modules: AI for App Building, AI for Data Analysis, AI for Content Creation, AI for Writing and Communicating, AI for Research and Insights, AI for Brainstorming and Planning, Google AI Fundamentals
+- Introduction to Generative AI — Google Cloud (issued May 2026)
+- Introduction to Large Language Models — Google Cloud (issued Jun 2026)
+- Introduction to Responsible AI — Google Cloud (issued Jun 2026)
+- Introduction to Artificial Intelligence (AI) by IBM — Coursera (issued Jul 2025). IBM Generative AI Engineering Professional Certificate mentioned as "in progress" on CV but not yet confirmed as issued.
+- Foundations of Project Management + Project Initiation (part of Google Project Management: Professional Certificate) — Coursera (2022)
+- SDL Trados Studio Certified User
+- SDL Translator's Workbench Certified User
+
+365 DAYS OF LINKEDIN LEARNING — BROAD COURSE PORTFOLIO (150+ courses, ongoing since ~early 2026)
+Clustered by theme:
+- AI & Generative AI: Automate Your Workflows with Generative AI, Ethics in the Age of Generative AI, Generative AI for Product Managers, Becoming an AI-First Product Leader, Agentic AI (multiple), AI Decision Playbook, AI for Project Management, Introduction to Digital Twins, ChatGPT for Data Analysis, Break into AI: Data Annotation
+- Agile & Scrum: Agile Foundations, Agile Requirements Foundations, Agile Product Owner Role, Scrum: The Basics, Cert Prep: Scrum Master, Becoming an Agile Leader, Enterprise Agile, Transitioning from Waterfall to Agile, Agile Project Management with Jira Cloud (3-part series), Applying Agile MoSCoW Prioritization
+- Change Management & Process Improvement: Change Management Foundations, Change Management for Projects, Managing Change on an Agile Project, Six Sigma Foundations, Process Improvement Foundations, Process Model Analysis, Lean Foundations, Stay Lean with Kanban, A3 Problem Solving, Business Process Mapping
+- Programme/Project/Business Analysis: Program Management Foundations, Project Management Foundations: Stakeholders, Managing Resources Across Project Teams, Recovering Troubled Projects, Business Analysis Techniques for Business Transformation, Business Analysis Foundations: Communication, International Project Management, Managing Virtual Teams
+- Cloud & Technical Architecture: Enterprise Architecture Foundations, Software Architecture Foundations, Cloud Architecture: Core Concepts, Cloud Security Concepts, Design a Cloud Migration Strategy, Kubernetes: Cloud Native Ecosystem, Microservices Foundations, DevOps Foundations, Azure DevOps for Beginners, Git Essential Training, Designing/Learning REST APIs
+- Data & Governance: Learning Data Governance, GDPR Compliance, Learning COBIT, SQL for Non-Programmers, From Excel to SQL, Power BI Essential Training, Data Visualization, Telling Stories with Data, Decision Intelligence: Data Stories
+- Product Management & UX: Technical Product Management, Product Management First Steps/Building a Strategy/Building a Roadmap, Managing Platform Products, UX Foundations (Accessibility, IA, Interaction Design, Usability Testing, Research), Figma (3-part series), Inclusive Design, Getting Started in UX
+- Digital Strategy & Transformation: Digital Strategy, Digital Transformation Foundations, Digital Transformation for Leaders in the AI Era, Strategic Agility for Organizational Leaders, B2B Go-to-Market Strategy
+- Leadership & Wellbeing: Executive Leadership, Building Your Visibility as a Leader, Leading without Formal Authority, Leadership Skills for the Future, Organizational Leadership in the Era of AI, Leading with Emotional Intelligence, Managing a Multigenerational Workforce, Building Resilience, Work-Life Blend, several Arianna Huffington Thrive modules
+- Security & Compliance: Cybersecurity Foundations, IT and Cybersecurity Risk Management, Cloud Security Concepts
+- Other: Salesforce CPQ/Essential Training, SEO Foundations, Customer Experience (CX) Foundations, Journey Mapping, Cross-Cultural Communication, Learning Jira, Microsoft Loop, Microsoft Planner
+
+LANGUAGES
+Spanish (Native), English (Bilingual/Fluent), French (Conversational), German (basic — Zertifikat B1)
+
+ADDITIONAL COURSES (LinkedIn "Courses" section, separate from Licenses & Certifications)
+- An Introduction to Digital Advertising — Google Digital Garage
+- Build a Digital Marketing Plan — Google Digital Garage
+- Social Media Strategy — Google Digital Garage
+- Confidence and Presentation Skills (2 Stage Programme) — The Public Speaking Academy`;
+
+const CV_DEFAULT_SKILLS = ["Technical Programme Management","Digital Transformation","Programme Governance","Stakeholder Management",
+"Agile Delivery","AgilePM Foundation","Scrum Fundamentals","Change Management","Six Sigma Foundations","Process Improvement","Lean & Kanban",
+"Risk & Dependency Management","Resource & Vendor Management","Budget Oversight",
+"Microsoft 365","SharePoint","Microsoft Project","Excel","Power BI","PowerPoint","Teams","Jira",
+"Generative AI","AI Ethics & Responsible AI","Agentic AI","AI Literacy & Prompt Engineering",
+"Google AI Professional Certificate","Google Cloud AI Fundamentals","Trados Studio","Translation Memory Systems","PatOrg","HTML Basics","REST APIs","API Integration Awareness",
+"Enterprise Architecture Foundations","Cloud Architecture & Security","DevOps Foundations","Kubernetes Basics","GDPR & Data Governance","COBIT",
+"UX Research & Design","Figma","Product Management","Business Analysis","Salesforce CPQ",
+"Team Leadership & Coaching","Executive Reporting","Process Design & Improvement","Client Portfolio Management","RFP Support",
+"International Project Management","Cross-Cultural Communication","Digital Strategy",
+"Digital Marketing Fundamentals","Digital Advertising","Social Media Strategy","Public Speaking & Presentation Skills",
+"Localisation Project Management","EN↔ES Sworn Translation","Spanish (Native)","English (Fluent)","French (Conversational)"];
+
+async function initSkills(){
+  let profile = await loadProfile();
+  if(!profile.text || profile.version !== PROFILE_VERSION){
+    profile = {text: CV_DEFAULT_TEXT, skills: CV_DEFAULT_SKILLS, version: PROFILE_VERSION};
+    await saveProfile(profile.text, profile.skills, profile.version);
+  }
+  document.getElementById('profileInput').value = profile.text || '';
+  document.getElementById('skillsInput').value = (profile.skills || []).join(', ');
+  renderSkillTags(profile.skills || []);
+
+  document.getElementById('saveProfileBtn').onclick = async ()=>{
+    const text = document.getElementById('profileInput').value;
+    const skills = document.getElementById('skillsInput').value.split(',').map(s=>s.trim()).filter(Boolean);
+    await saveProfile(text, skills, PROFILE_VERSION);
+    renderSkillTags(skills);
+    const status = document.getElementById('profileSaveStatus');
+    status.classList.add('show');
+    setTimeout(()=>status.classList.remove('show'), 2000);
+  };
+
+  document.getElementById('suggestSkillsBtn').onclick = ()=>{
+    const text = document.getElementById('profileInput').value;
+    const suggested = suggestSkillsFromText(text);
+    const existing = document.getElementById('skillsInput').value.split(',').map(s=>s.trim()).filter(Boolean);
+    const merged = [...new Set([...existing, ...suggested])];
+    document.getElementById('skillsInput').value = merged.join(', ');
+  };
+}
+
+function suggestSkillsFromText(text){
+  const lower = text.toLowerCase();
+  const dictionary = [
+    "Programme Management","Project Management","Stakeholder Management","Agile","AgilePM","Scrum","PRINCE2","MSP",
+    "Change Management","Digital Transformation","Business Analysis","D365","Dynamics 365","Python","Pandas","Excel",
+    "Power BI","SharePoint","Lovable","Supabase","React","AI & Automation","LinkedIn","Localisation","Translation",
+    "IP Services","Patent","Trademark","Recordals","Renewals","CPQ","Filings","Six Sigma","ITIL","TOGAF","SAFe",
+    "Product Management","UX","Requirements Gathering","RACI","JIRA","Confluence","Vendor Management","Budget Management"
+  ];
+  return dictionary.filter(term => lower.includes(term.toLowerCase()));
+}
+
+function renderSkillTags(skills){
+  const el = document.getElementById('skillsTagDisplay');
+  el.innerHTML = '';
+  if(!skills.length){ el.innerHTML = '<div class="no-results">No skills saved yet.</div>'; return; }
+  skills.forEach(s=>{
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = s;
+    el.appendChild(tag);
+  });
+}
+
+/* ============ COURSE FINDER TAB ============ */
+function initFinder(){
+  document.getElementById('finderInput').addEventListener('input', renderFinder);
+  renderFinder();
+}
+
+function renderFinder(){
+  const q = document.getElementById('finderInput').value.trim().toLowerCase();
+  const resultsEl = document.getElementById('finderResults');
+
+  let matches;
+  if(!q){
+    matches = [...DATA].sort((a,b)=>a.order-b.order).slice(0,8);
+  } else {
+    matches = DATA.filter(d=>{
+      const haystack = (d.name+' '+d.category+' '+d.pillar+' '+(d.keywords||[]).join(' ')+' '+d.why).toLowerCase();
+      return haystack.includes(q);
+    }).sort((a,b)=>a.order-b.order);
+  }
+
+  if(matches.length===0){
+    resultsEl.innerHTML = '<div class="finder-empty">No matches yet — try a broader term, or check the Explore tab directly.</div>';
+    return;
+  }
+
+  resultsEl.innerHTML = (q ? `<div class="count-line"><b>${matches.length}</b> match${matches.length===1?'':'es'} for "${q}"</div>` : '<div class="count-line">Showing top recommended items — type above to search by skill</div>') +
+    matches.map(d=>{
+      const links = LINKS[d.id] || {};
+      let linkButtons = '';
+      if(links.exam){ linkButtons += `<a class="link-btn exam" href="${links.exam.url}" target="_blank" rel="noopener">↗ ${links.exam.label}</a>`; }
+      if(links.prep){ linkButtons += `<a class="link-btn prep" href="${links.prep.url}" target="_blank" rel="noopener">↗ ${links.prep.label}</a>`; }
+      if(!linkButtons){ linkButtons = '<span style="font-size:12px; color:var(--grey);">No direct link catalogued yet — ask in chat and I\'ll find one.</span>'; }
+
+      let statusHtml = '';
+      if(d.status && STATUS_META[d.status]){
+        const sMeta = STATUS_META[d.status];
+        statusHtml = `<span class="badge ${sMeta.badgeClass}">${sMeta.label}</span>`;
+      } else {
+        const meta = GLOBAL_META[d.priority];
+        statusHtml = `<span class="badge ${meta.badgeClass}">${d.priorityLabel}</span>`;
+      }
+
+      return `
+        <div class="finder-card">
+          <div class="finder-top">
+            <div class="finder-name">${d.name}</div>
+            ${statusHtml}
+          </div>
+          <div class="finder-meta">${d.pillar} · ${d.category} · ${d.format} · ${d.cost}</div>
+          <div class="finder-why">${d.why}</div>
+          <div class="link-row">${linkButtons}</div>
+        </div>
+      `;
+    }).join('');
+}
+
+/* ============ INIT ALL ============ */
+(async function(){
+  initTabs();
+  initExplore();
+  initFinder();
+  await initRoles();
+  await initSkills();
+})();
+</script>
+</body>
+</html>
